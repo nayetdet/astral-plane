@@ -13,9 +13,9 @@ from astral_plane.schemas.rgbd_frame import RGBDFrame
 
 
 class PointCloudView:
-    _SAMPLE_STEP: Final[int] = 6
-    _VOXEL_SIZE: Final[float] = 0.015
-    _MAX_POINTS: Final[int] = 180_000
+    _SAMPLE_STEP: Final[int] = 4
+    _VOXEL_SIZE: Final[float] = 0.01
+    _MAX_POINTS: Final[int] = 250_000
     _UPDATE_INTERVAL: Final[float] = 0.12
     _RENDER_INTERVAL: Final[float] = 0.1
     _MIN_DEPTH_MM: Final[int] = 150

@@ -66,6 +66,7 @@ class PointCloudView:
         self._points = np.empty((0, 3), dtype=np.float32)
         self._colors = np.empty((0, 3), dtype=np.uint8)
         self._segments = np.empty(0, dtype=np.int32)
+        self._voxel_size = self._VOXEL_SIZE
         self._voxels.clear()
         self._last_update = float("-inf")
         self._surface = None

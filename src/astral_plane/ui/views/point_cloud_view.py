@@ -13,8 +13,8 @@ from astral_plane.schemas.rgbd_frame import RGBDFrame
 
 
 class PointCloudView:
-    _SAMPLE_STEP: Final[int] = 4
-    _VOXEL_SIZE: Final[float] = 0.01
+    _SAMPLE_STEP: Final[int] = 3
+    _VOXEL_SIZE: Final[float] = 0.008
     _MAX_POINTS: Final[int] = 250_000
     _UPDATE_INTERVAL: Final[float] = 0.12
     _RENDER_INTERVAL: Final[float] = 0.1
@@ -221,7 +221,7 @@ class PointCloudView:
         del pixels
 
     def _compact(self) -> None:
-        voxel_size = self._voxel_size * 2
+        voxel_size = self._voxel_size * 1.25
         while True:
             voxel_coordinates = np.floor(self._points / voxel_size).astype(np.int32)
             voxel_keys = np.column_stack((self._segments, voxel_coordinates))
@@ -232,7 +232,7 @@ class PointCloudView:
             if len(unique_voxels) <= self._MAX_POINTS:
                 break
 
-            voxel_size *= 2
+            voxel_size *= 1.25
 
         counts = np.bincount(voxel_groups, minlength=len(unique_voxels)).astype(
             np.float32

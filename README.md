@@ -14,7 +14,7 @@ Astral Plane is a real-time RGB-D visual SLAM application for the first-generati
 
 Switch views with the on-screen buttons or keys `1`–`4`:
 
-1. **SLAM State** — the live color image with detected visual features highlighted.
+1. **SLAM State** — the live color image with detected corners highlighted. These markers are computed for display and are not the features tracked by ORB-SLAM3.
 2. **Depth** — a colorized view of the Kinect depth image.
 3. **Trajectory** — the camera path estimated from tracked frames.
 4. **Point Cloud** — a colored 3D map accumulated from depth frames. Drag to orbit and scroll to zoom. Click **Export** to save the current map as a timestamped PLY file in `exports/` under the working directory.

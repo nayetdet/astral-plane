@@ -135,32 +135,15 @@ class PointCloudView:
     def _add(
         self, frame: RGBDFrame, pose: NDArray[np.float32], map_segment: int
     ) -> None:
-        sample_step = self._SAMPLE_STEP
-        depth_samples = frame.depth_mm[::sample_step, ::sample_step]
-        rows, columns = np.nonzero(
-            (depth_samples > self._MIN_DEPTH_MM) & (depth_samples < self._MAX_DEPTH_MM)
-        )
-
-        if not len(rows):
+        samples = self._sample_frame(frame, pose)
+        if samples is None:
             return
 
-        distance = depth_samples[rows, columns].astype(np.float32) / 1000.0
-        camera_points = np.column_stack(
-            (
-                (columns * sample_step - self._CX) * distance / self._FX,
-                (rows * sample_step - self._CY) * distance / self._FY,
-                distance,
-            )
-        ).astype(np.float32)
-
-        rotation = pose[:3, :3]
-        camera_origin = -rotation.T @ pose[:3, 3]
-        world_points = camera_points @ rotation + camera_origin
+        world_points, colors = samples
         voxel_coordinates = np.floor(world_points / self._voxel_size).astype(np.int32)
         _, point_indices = np.unique(voxel_coordinates, axis=0, return_index=True)
         point_indices.sort()
 
-        colors = frame.rgb[rows * sample_step, columns * sample_step]
         new_point_indices = [
             index
             for index in point_indices
@@ -184,6 +167,33 @@ class PointCloudView:
         if len(self._points) > self._MAX_POINTS:
             self._compact()
         self._dirty = True
+
+    def _sample_frame(
+        self, frame: RGBDFrame, pose: NDArray[np.float32]
+    ) -> tuple[NDArray[np.float32], NDArray[np.uint8]] | None:
+        sample_step = self._SAMPLE_STEP
+        depth_samples = frame.depth_mm[::sample_step, ::sample_step]
+        rows, columns = np.nonzero(
+            (depth_samples > self._MIN_DEPTH_MM) & (depth_samples < self._MAX_DEPTH_MM)
+        )
+
+        if not len(rows):
+            return None
+
+        distance = depth_samples[rows, columns].astype(np.float32) / 1000.0
+        camera_points = np.column_stack(
+            (
+                (columns * sample_step - self._CX) * distance / self._FX,
+                (rows * sample_step - self._CY) * distance / self._FY,
+                distance,
+            )
+        ).astype(np.float32)
+
+        rotation = pose[:3, :3]
+        camera_origin = -rotation.T @ pose[:3, 3]
+        world_points = camera_points @ rotation + camera_origin
+        colors = frame.rgb[rows * sample_step, columns * sample_step]
+        return world_points, colors
 
     def _draw(self, surface: pygame.Surface) -> None:
         points = np.empty_like(self._points)

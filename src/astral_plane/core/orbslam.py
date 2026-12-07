@@ -31,9 +31,7 @@ class OrbSlam:
             and not self._reset_requested
             and frame.timestamp - self._tracking_lost_at >= self._RESET_AFTER_LOST
         ):
-            self._slam.ResetActiveMap()
-            self._map_segment += 1
-            self._reset_requested = True
+            self.reset_map()
 
         pose = self._slam.TrackRGBD(frame.rgb, frame.depth_mm, frame.timestamp)
         self._tracking = self._is_tracked_pose(pose)

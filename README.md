@@ -35,3 +35,11 @@ uv run python -m astral_plane
 The Kinect calibration and ORB-SLAM3 settings are in `assets/KinectV1.yaml`. The ORB-SLAM3 vocabulary archive is in `assets/ORBvoc.txt.tar.gz` and is extracted to the user cache on first run.
 
 Press `Esc` or close the window to exit.
+
+## View an exported point cloud
+
+```sh
+make view exports/point_cloud_example.ply
+```
+
+Drag with the left mouse button to rotate, scroll to zoom, and press `Esc` to exit.

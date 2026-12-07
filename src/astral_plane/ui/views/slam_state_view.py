@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import time
 from typing import Final
 
 import numpy as np
@@ -9,17 +8,17 @@ from numpy.typing import NDArray
 
 
 class SlamStateView:
-    _CORNER_INTERVAL: Final[float] = 0.2
+    _DETECTION_SCALE: Final[int] = 2
     _CELL_SIZE: Final[int] = 24
     _MIN_IMAGE_SIZE: Final[int] = 2
     _MIN_DISTANCE: Final[int] = 8
     _MARGIN: Final[int] = 5
     _MIN_RESPONSE: Final[float] = 100.0
     _RELATIVE_THRESHOLD: Final[float] = 0.01
+    _MATCH_DISTANCE: Final[int] = 12
 
     def __init__(self) -> None:
-        self._last_detection = float("-inf")
-        self._detected_corners: list[tuple[int, int]] = []
+        self._previous_corners: NDArray[np.int32] | None = None
 
     @staticmethod
     def _box_sum(values: NDArray[np.float32], radius: int) -> NDArray[np.float32]:
@@ -77,11 +76,22 @@ class SlamStateView:
 
     def render(self, rgb: NDArray[np.uint8]) -> pygame.Surface:
         surface = pygame.surfarray.make_surface(np.swapaxes(rgb, 0, 1))
-        now = time.monotonic()
-        if now - self._last_detection >= self._CORNER_INTERVAL:
-            self._detected_corners = self._corners(rgb)
-            self._last_detection = now
+        scale = self._DETECTION_SCALE
+        size = (max(rgb.shape[1] // scale, 1), max(rgb.shape[0] // scale, 1))
+        reduced = pygame.transform.smoothscale(surface, size)
+        pixels = np.swapaxes(pygame.surfarray.array3d(reduced), 0, 1)
+        corners = np.asarray(self._corners(pixels), dtype=np.int32).reshape(-1, 2)
+        corners *= scale
+        visible = corners
+        if self._previous_corners is not None and len(corners):
+            if len(self._previous_corners):
+                distances = corners[:, None, :] - self._previous_corners[None, :, :]
+                nearby = np.sum(distances * distances, axis=2).min(axis=1)
+                visible = corners[nearby <= self._MATCH_DISTANCE**2]
+            else:
+                visible = corners[:0]
+        self._previous_corners = corners
+        for x, y in visible:
+            pygame.draw.rect(surface, (0, 255, 70), (int(x) - 4, int(y) - 4, 9, 9), 2)
 
-        for x, y in self._detected_corners:
-            pygame.draw.rect(surface, (0, 255, 70), (x - 4, y - 4, 9, 9), 2)
         return surface

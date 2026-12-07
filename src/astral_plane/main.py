@@ -6,7 +6,7 @@ from contextlib import closing
 import numpy as np
 from numpy.typing import NDArray
 
-from astral_plane.core.kinect import Kinect
+from astral_plane.core.capture import Capture
 from astral_plane.core.orbslam import OrbSlam
 from astral_plane.schemas.rgbd_frame import RGBDFrame
 from astral_plane.settings import settings
@@ -15,7 +15,7 @@ from astral_plane.ui.ui import UI
 
 def main() -> None:
     try:
-        with Kinect() as camera:
+        with Capture() as camera:
             frame: RGBDFrame | None = camera.read(timeout=15.0)
             if frame is None:
                 print(
@@ -27,6 +27,7 @@ def main() -> None:
                 raise SystemExit(1)
 
             with closing(OrbSlam(settings)) as slam, closing(UI(slam.reset_map)) as ui:
+                frame = camera.read(timeout=1.0) or frame
                 pose: NDArray[np.float32] = slam.track(frame)
                 tracking: bool = slam.tracking
                 frame_updated: bool = True
@@ -46,6 +47,7 @@ def main() -> None:
                         map_segment=slam.map_segment,
                     ):
                         break
+
                     frame_updated = False
     except KeyboardInterrupt:
         print("Kinect capture stopped.")

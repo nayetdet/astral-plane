@@ -35,14 +35,11 @@ class OrbSlam:
 
         pose = self._slam.TrackRGBD(frame.rgb, frame.depth_mm, frame.timestamp)
         self._tracking = self._is_tracked_pose(pose)
-        if not self._tracking:
-            if self._tracking_lost_at is None:
-                self._tracking_lost_at = frame.timestamp
-
-            return pose
-
-        self._tracking_lost_at = None
-        self._reset_requested = False
+        if self._tracking:
+            self._tracking_lost_at = None
+            self._reset_requested = False
+        elif self._tracking_lost_at is None:
+            self._tracking_lost_at = frame.timestamp
         return pose
 
     @property
